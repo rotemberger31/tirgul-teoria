@@ -94,6 +94,10 @@ button{font:inherit;color:inherit}
 .bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
 .topic small{color:var(--muted);font-size:13px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
+.reset{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
+.reset .link{padding-inline:0}
+.btn.sm{min-height:44px;padding:8px 16px;font-size:16px}
+.btn.danger{background:var(--bad);color:#fff}
 /* figures */
 .boxes{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin:10px 0}
 .boxes .b{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
@@ -355,8 +359,15 @@ function home(){
   app.innerHTML = `${piano(Array(N).fill(''),-1)}
     <p class="lead">כל מבחן הוא <b>10 שאלות אקראיות</b> בסגנון שאלות הקורס, ואחרי כל תשובה מקבלים הסבר. בחר נושאים:</p>
     <div class="topics">${rows}</div>
-    <div class="actions"><button class="btn acc" id="go">התחל מבחן</button><button class="btn ghost" id="weak">רק הנושאים החלשים שלי</button></div>`;
+    <div class="actions"><button class="btn acc" id="go">התחל מבחן</button><button class="btn ghost" id="weak">רק הנושאים החלשים שלי</button></div>
+    ${Object.keys(stats).length?`<div class="reset" id="resetBox"><button class="link" id="reset">איפוס ההתקדמות</button></div>`:''}`;
   const go=document.getElementById('go');
+  const rb=document.getElementById('resetBox');
+  if(rb) rb.onclick=e=>{
+    if(e.target.id==='reset') rb.innerHTML=`<span>למחוק את כל אחוזי ההצלחה ולהתחיל מאפס?</span><button class="btn ghost sm" id="rNo">ביטול</button><button class="btn sm danger" id="rYes">כן, לאפס</button>`;
+    else if(e.target.id==='rNo') home();
+    else if(e.target.id==='rYes'){ stats={}; try{localStorage.removeItem(STATS_KEY)}catch{} home(); }
+  };
   const sync=()=>{ topics=[...app.querySelectorAll('.topic input:checked')].map(x=>x.value); saveJ(TOPICS_KEY,topics); go.disabled=!topics.length; };
   app.querySelectorAll('.topic input').forEach(cb=>cb.onchange=sync);
   go.disabled=!topics.length;
