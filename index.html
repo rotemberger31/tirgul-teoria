@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תרגול תיאוריה במוזיקה</title>
+<meta name="claude:search" content="אפליקציית תרגול לתיאוריה של מוזיקה בעברית: מבחנים של 10 שאלות אקראיות על שמות צלילים, מרווחים, מקלדת, קריאת תווים בחמשה וטרנספוזיציה. כל שאלה נבדקת מיד עם הסבר, וסרגל בצורת קלידי פסנתר מראה את ההתקדמות. Music theory quiz, ear-free interval and note-reading drill, flashcard-style practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, focused and lively
+   IDEA a piano: black and white keys, the course's orange marker dot
+   PICTURE a 10-key keyboard that is the progress bar; each key lights green/red as you answer
+   COLOUR white ground, piano black, vermilion accent #e8542b, green for right, deep red for wrong
+   TYPE Rubik 800 for display + Rubik for text (Hebrew-friendly)
+   LAYOUT title row, keyboard strip full width, question card below; phone: single column */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#121214);--ink:light-dark(#111114,#f2f2f4);--muted:light-dark(#5d5d66,#a3a3ad);
+  --panel:light-dark(#f4f4f6,#1d1d21);--line:light-dark(#dcdce2,#34343b);
+  --acc:#e8542b;--accSoft:light-dark(#fde9e2,#3a1f17);
+  --ok:light-dark(#138a4c,#3ccf83);--okSoft:light-dark(#e3f6ec,#123224);
+  --bad:light-dark(#c4202f,#ff6b78);--badSoft:light-dark(#fde6e8,#3a161b);
+  --black:#141417}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Arial Hebrew",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,3vw,36px) 16px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{margin:0;font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.05;letter-spacing:-.02em}
+.logo{width:40px;height:40px;flex:none}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;padding:10px 4px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+/* keyboard progress */
+.piano{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));position:relative;margin:22px 0 8px;height:clamp(86px,14vw,120px);border:3px solid var(--black);border-radius:0 0 10px 10px;background:var(--black);gap:3px;padding:0 0 0;overflow:hidden}
+.pk{background:#fff;border-radius:0 0 7px 7px;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-weight:700;font-size:14px;color:#9a9aa3;transition:background .25s}
+.pk.now{background:#fff;box-shadow:inset 0 -6px 0 var(--acc);color:var(--acc)}
+.pk.ok{background:#3ccf83;color:#08321d}
+.pk.bad{background:#ff6b78;color:#3d070d}
+.pk.now::after{content:"";position:absolute;bottom:30px;width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.bk{position:absolute;top:0;width:5.2%;height:58%;background:var(--black);border-radius:0 0 5px 5px;transform:translateX(50%);pointer-events:none}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:15px;margin-bottom:18px}
+.meta b{color:var(--ink)}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
+.tag{display:inline-block;background:var(--accSoft);color:var(--acc);font-weight:700;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.q{font-size:clamp(22px,3.2vw,28px);font-weight:800;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.hint{color:var(--muted);margin:0 0 6px}
+.fig{display:flex;justify-content:center;margin:16px 0 4px;overflow-x:auto}
+.fig svg{max-width:100%;height:auto}
+.play{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.play:hover{border-color:var(--acc);color:var(--acc)}
+.play svg{width:18px;height:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.opts.many{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opt{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 16px;background:var(--bg);border:2px solid var(--line);border-radius:12px;cursor:pointer;text-align:right;font-size:18px;font-weight:500;transition:border-color .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:active:not(:disabled){transform:translateY(1px)}
+.opt:focus-visible,.btn:focus-visible,.topic:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.opt .n{flex:none;width:28px;height:28px;border-radius:8px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--muted)}
+.opt.correct{border-color:var(--ok);background:var(--okSoft)}
+.opt.correct .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badSoft)}
+.opt.wrong .n{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.correct):not(.wrong){opacity:.55}
+.explain{display:none;margin-top:18px;padding:16px 18px;border-radius:12px;background:var(--bg);border-inline-start:5px solid var(--ok);line-height:1.65}
+.explain.bad{border-inline-start-color:var(--bad)}
+.explain.show{display:block}
+.explain .verdict{font-weight:800;font-size:19px;display:block;margin-bottom:4px}
+.explain.ok .verdict{color:var(--ok)}
+.explain.bad .verdict{color:var(--bad)}
+.foot{display:flex;justify-content:flex-start;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:12px;padding:12px 26px;min-height:50px;font-size:18px;font-weight:700;cursor:pointer}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.35;cursor:default}
+.kbd{color:var(--muted);font-size:14px;align-self:center}
+/* home */
+.lead{color:var(--muted);margin:4px 0 0;max-width:60ch}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:22px 0}
+.topic{position:relative;display:flex;flex-direction:column;gap:8px;padding:14px 16px 14px;background:var(--bg);border:2px solid var(--line);border-radius:12px;cursor:pointer;min-height:92px}
+.topic input{position:absolute;opacity:0;pointer-events:none}
+.topic .t{display:flex;align-items:center;gap:10px;font-weight:700}
+.topic .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center}
+.topic:has(input:checked){border-color:var(--ink)}
+.topic:has(input:checked) .box{background:var(--ink);border-color:var(--ink)}
+.topic:has(input:checked) .box::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.bar{height:6px;border-radius:9px;background:var(--panel);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.topic small{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+/* figures */
+.boxes{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin:10px 0}
+.boxes .b{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
+.boxes .sq{width:76px;height:96px;border:4px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:52px;font-weight:800;background:var(--bg)}
+.boxes .sq.empty{border-style:dashed;border-color:var(--acc)}
+.boxes .lbl{font-size:14px;color:var(--muted)}
+.boxes .op{font-size:40px;font-weight:800;padding-bottom:34px}
+/* results */
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 0 6px}
+.score b{font-size:clamp(64px,12vw,104px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.score span{font-size:22px;color:var(--muted)}
+.review{margin-top:22px;display:grid;gap:10px}
+.rv{background:var(--bg);border:1px solid var(--line);border-inline-start:5px solid var(--bad);border-radius:10px;padding:12px 16px;line-height:1.55}
+.rv .qq{font-weight:700}
+.rv .a{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0}
+.rv .a .x{color:var(--bad)}
+.rv .a .v{color:var(--ok)}
+.rv .e{color:var(--muted);font-size:15px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+svg .key{cursor:pointer}
+@media(max-width:600px){.opts,.opts.many{grid-template-columns:repeat(2,minmax(0,1fr))}.opt{font-size:16px;padding:10px 12px;gap:8px}.kbd{display:none}.boxes .sq{width:60px;height:78px;font-size:40px}.boxes .op{font-size:30px}}
+@media(max-width:380px){.opts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="7" fill="#fff" stroke="#141417" stroke-width="3"/><path d="M13 1.5v22M20 1.5v37M27 1.5v22" stroke="#141417" stroke-width="2"/><rect x="10" y="1.5" width="6" height="21" fill="#141417"/><rect x="24" y="1.5" width="6" height="21" fill="#141417"/><circle cx="23.5" cy="31" r="3.5" fill="#e8542b"/></svg>
+      <h1>תרגול תיאוריה</h1>
+    </div>
+    <button class="link" id="homeLink" hidden>חזרה לנושאים</button>
+  </div>
+  <div id="app"></div>
+</div>
+<script>
+{
+// ===================== תיאוריה בסיסית =====================
+const SOL = ['דו','רה','מי','פה','סול','לה','סי'];
+const LET = ['C','D','E','F','G','A','B'];
+const PC  = [0,2,4,5,7,9,11];
+const ACC_TXT = {'-1':' במול','0':'','1':' דיאז'};
+const nName = (l,a=0) => SOL[((l%7)+7)%7] + ACC_TXT[a];
+const SHARP_NAMES = ['דו','דו דיאז','רה','רה דיאז','מי','פה','פה דיאז','סול','סול דיאז','לה','לה דיאז','סי'];
+const SEMI_NAME = [null,'סקונדה קטנה','סקונדה גדולה','טרצה קטנה','טרצה גדולה','קוורטה זכה','טריטון','קווינטה זכה','סקסטה קטנה','סקסטה גדולה','ספטימה קטנה','ספטימה גדולה','אוקטבה'];
+const INTS = [
+  {d:2,s:1,n:'סקונדה קטנה'},{d:2,s:2,n:'סקונדה גדולה'},
+  {d:3,s:3,n:'טרצה קטנה'},{d:3,s:4,n:'טרצה גדולה'},
+  {d:4,s:5,n:'קוורטה זכה'},{d:4,s:6,n:'טריטון'},
+  {d:5,s:7,n:'קווינטה זכה'},
+  {d:6,s:8,n:'סקסטה קטנה'},{d:6,s:9,n:'סקסטה גדולה'},
+  {d:7,s:10,n:'ספטימה קטנה'},{d:7,s:11,n:'ספטימה גדולה'},
+  {d:8,s:12,n:'אוקטבה'}
+];
+const ALL_INT_NAMES = INTS.map(i=>i.n);
+function intervalName(d,s){ if(s===6) return 'טריטון'; const f=INTS.find(i=>i.d===d&&i.s===s); return f?f.n:null; }
+// absolute diatonic index: oct*7+letter ; midi of natural
+const natMidi = abs => 12*(Math.floor(abs/7)+1) + PC[((abs%7)+7)%7];
+
+const rnd = n => Math.floor(Math.random()*n);
+const pick = arr => arr[rnd(arr.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; };
+function makeOpts(correct, pool, n=4){
+  const uniq = [...new Set(pool.filter(x=>x && x!==correct))];
+  return shuffle([correct, ...shuffle(uniq).slice(0,n-1)]);
+}
+function tonesTxt(s){
+  const n=Math.floor(s/2), h=s%2;
+  if(n===0) return 'חצי טון';
+  if(!h) return n===1?'טון':`${n} טונים`;
+  return n===1?'טון וחצי':`${n} וחצי טונים`;
+}
+const halfTxt = s => s===1?'חצי טון':`${s} חצאי טונים`;
+function pathNames(startAbs, steps, dir){ const out=[]; for(let i=0;i<=steps;i++) out.push(SOL[(((startAbs+dir*i)%7)+7)%7]); return out.join(' → '); }
+
+// ===================== סאונד =====================
+let actx;
+function playMidis(midis, gap=0.6){
+  actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+  const t0 = actx.currentTime+0.05;
+  midis.forEach((m,i)=>{
+    const f = 440*Math.pow(2,(m-69)/12), t=t0+i*gap;
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+1.1);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+1.2);
+  });
+}
+
+// ===================== גרפיקה =====================
+function keyboardSVG(marked){ // marked: midi list, range 60..83
+  const W=30,H=140,BW=18,BH=88, whites=[];
+  for(let m=60;m<84;m++) if(PC.includes(m%12)) whites.push(m);
+  let s=`<svg width="${whites.length*W+4}" height="${H+4}" viewBox="-2 -2 ${whites.length*W+4} ${H+4}" class="ltr">`;
+  const xOfWhite = m => whites.indexOf(m)*W;
+  whites.forEach(m=>{ s+=`<rect class="key" data-m="${m}" x="${xOfWhite(m)}" y="0" width="${W}" height="${H}" fill="#fff" stroke="#111" stroke-width="2"/>`; });
+  whites.forEach(m=>{ if(marked.includes(m)) s+=`<circle cx="${xOfWhite(m)+W/2}" cy="${H-16}" r="7" fill="#e8542b" stroke="#fff" stroke-width="2" pointer-events="none"/>`; });
+  for(let m=60;m<84;m++) if(!PC.includes(m%12)){
+    const x = xOfWhite(m-1)+W-BW/2;
+    s+=`<rect class="key" data-m="${m}" x="${x}" y="0" width="${BW}" height="${BH}" fill="#111"/>`;
+    if(marked.includes(m)) s+=`<circle cx="${x+BW/2}" cy="${BH-14}" r="6" fill="#e8542b" stroke="#fff" stroke-width="2" pointer-events="none"/>`;
+  }
+  return s+'</svg>';
+}
+function staffSVG(notes){ // notes: abs diatonic indexes, left->right ; E4=30 bottom line
+  const top=40, gap=20, W=260, yOf = a => top+4*gap - (a-30)*gap/2;
+  let s=`<svg width="${W}" height="200" viewBox="0 0 ${W} 200" class="ltr">`;
+  for(let i=0;i<5;i++) s+=`<line x1="10" x2="${W-10}" y1="${top+i*gap}" y2="${top+i*gap}" stroke="currentColor" stroke-width="1.6"/>`;
+  notes.forEach((a,i)=>{
+    const x = 80 + i*110, y=yOf(a);
+    if(a<=28) for(let l=28;l>=a;l-=2) s+=`<line x1="${x-18}" x2="${x+18}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="currentColor" stroke-width="1.6"/>`;
+    if(a>=40) for(let l=40;l<=a;l+=2) s+=`<line x1="${x-18}" x2="${x+18}" y1="${yOf(l)}" y2="${yOf(l)}" stroke="currentColor" stroke-width="1.6"/>`;
+    s+=`<ellipse cx="${x}" cy="${y}" rx="12" ry="9" transform="rotate(-22 ${x} ${y})" fill="currentColor"/>`;
+    if(a>=34) s+=`<line x1="${x-11}" x2="${x-11}" y1="${y+3}" y2="${y+68}" stroke="currentColor" stroke-width="2.4"/>`;
+    else      s+=`<line x1="${x+11}" x2="${x+11}" y1="${y-3}" y2="${y-68}" stroke="currentColor" stroke-width="2.4"/>`;
+  });
+  return s+'</svg>';
+}
+const playBtn = midis => `<button class="play" data-play="${midis.join(',')}">🔊 השמע</button>`;
+
+// ===================== מחוללי שאלות =====================
+const GENERATORS = {
+  order: {title:'סדר הצלילים', fn(){
+    const l=rnd(7), k=pick([1,1,1,2,3]), after=Math.random()<.5;
+    const ans = nName(l + (after?k:-k));
+    const word = k===1 ? (after?'אחרי':'לפני') : (after?`${k} צלילים אחרי`:`${k} צלילים לפני`);
+    return {q:`איזה צליל יגיע ${word} ${SOL[l]}?`, hint:'לפי סדר הופעת הצלילים', opts:shuffle(SOL), ans,
+      ex:`סדר הצלילים: דו – רה – מי – פה – סול – לה – סי (ושוב דו). ${after?'קדימה':'אחורה'} ${k} מ-${SOL[l]}: ${pathNames(l,k,after?1:-1)}.`};
+  }},
+  letters: {title:'שמות באותיות (ABC)', fn(){
+    const l=rnd(7);
+    const tbl = SOL.map((s,i)=>`${s}=${LET[i]}`).join(', ');
+    if(Math.random()<.5) return {q:`מה היא האות הלועזית של הצליל ${SOL[l]}?`, opts:shuffle(LET), ans:LET[l], ex:`<span>${tbl}</span>`, ltrOpts:true};
+    return {q:`איזה צליל מסומן באות ${LET[l]}?`, opts:shuffle(SOL), ans:SOL[l], ex:tbl};
+  }},
+  keyboard: {title:'זיהוי על המקלדת', fn(){
+    let a,b;
+    const isW = m => PC.includes(m%12);
+    do{
+      a=60+rnd(24); b=60+rnd(24);
+      if(Math.random()<.7){ while(!isW(a)) a=60+rnd(24); while(!isW(b)) b=60+rnd(24); }
+    }while(a===b || a%12===b%12 || Math.abs(a-b)<2);
+    [a,b]=[Math.min(a,b),Math.max(a,b)];
+    const nm = m => SHARP_NAMES[m%12];
+    const blackNote = (!isW(a)||!isW(b)) ? ' (צליל על קליד שחור נקרא כאן בשם הדיאז שלו)' : '';
+    if(Math.random()<.65 || b-a>12){
+      const ans=`${nm(a)} ו${nm(b)}`, pool=[];
+      for(const da of [-2,-1,0,1,2]) for(const db of [-2,-1,0,1,2]) if(da||db) pool.push(`${nm(a+da+12)} ו${nm(b+db+12)}`);
+      return {q:'מהם שמות הצלילים המסומנים על המקלדת?', fig:keyboardSVG([a,b]), play:[a,b], opts:makeOpts(ans,shuffle(pool)), ans,
+        ex:`משמאל לימין: ${nm(a)} ואחריו ${nm(b)}. זכרו: דו הוא הקליד הלבן שמשמאל לזוג הקלידים השחורים.${blackNote}`};
+    }
+    const s=b-a, ans=SEMI_NAME[s];
+    return {q:'מה המרווח בין הצלילים המסומנים על המקלדת?', fig:keyboardSVG([a,b]), play:[a,b],
+      opts:makeOpts(ans,[SEMI_NAME[s-1],SEMI_NAME[s+1],SEMI_NAME[s-2],SEMI_NAME[s+2],...ALL_INT_NAMES]), ans,
+      ex:`${nm(a)} → ${nm(b)} = ${s} חצאי טונים (${tonesTxt(s)}) ⇐ ${ans}. סופרים כל קליד (לבן ושחור) כחצי טון.`};
+  }},
+  build: {title:'ממה בנוי מרווח', fn(){
+    const it = pick(INTS.filter(i=>i.d<8||Math.random()<.5));
+    const half = Math.random()<.4;
+    const comp = i => `${i.d} שמות + ${half?halfTxt(i.s):tonesTxt(i.s)}`;
+    if(Math.random()<.5){
+      const near = INTS.filter(i=>i!==it && (i.d===it.d || Math.abs(i.s-it.s)<=2 || Math.abs(i.d-it.d)===1));
+      const fakes = [{d:it.d+1,s:it.s},{d:it.d-1,s:it.s},{d:it.d,s:it.s+1},{d:it.d,s:it.s-1}].filter(f=>f.d>=2&&f.s>=1);
+      const pool=[...fakes,...near].map(comp);
+      return {q:`ממה בנוי מרווח של ${it.n}?`, opts:makeOpts(comp(it),pool), ans:comp(it),
+        ex:`${it.n} = ${it.d} שמות (למשל ${pathNames(0,it.d-1,1)}) ו-${it.s} חצאי טונים = ${tonesTxt(it.s)}.`};
+    }
+    const tonesShown = half ? it.s : it.s/2;
+    const fig = `<div class="boxes"><div class="b"><div class="sq">${it.d}</div><div class="lbl">מספר שמות</div></div><div class="op">+</div>
+      <div class="b"><div class="sq" style="${String(tonesShown).length>2?'font-size:34px':''}">${tonesShown}</div><div class="lbl">${half?'חצאי טונים':'מספר טונים'}</div></div><div class="op">=</div>
+      <div class="b"><div class="sq empty">?</div><div class="lbl">שם המרווח</div></div></div>`;
+    const pool = INTS.filter(i=>i!==it && (i.d===it.d||i.s===it.s+1||i.s===it.s-1||Math.abs(i.d-it.d)===1)).map(i=>i.n);
+    return {q:'מהו המרווח הנוצר?', fig, opts:makeOpts(it.n,pool.length>=3?pool:[...pool,...ALL_INT_NAMES]), ans:it.n,
+      ex:`${it.d} שמות + ${tonesTxt(it.s)} (${it.s} חצאי טונים) = ${it.n}.`};
+  }},
+  interval: {title:'מרווח בין שני צלילים', fn(){
+    const a=rnd(7); let b; do{ b=rnd(7);}while(b===a);
+    const up = Math.random()<.5;
+    const aAbs = 28+a;
+    const bAbs = up ? aAbs+((b-a+7)%7) : aAbs-((a-b+7)%7);
+    const lo=Math.min(aAbs,bAbs), hi=Math.max(aAbs,bAbs);
+    const d=hi-lo+1, s=natMidi(hi)-natMidi(lo), ans=intervalName(d,s);
+    return {q:`מהו המרווח בין ${SOL[a]} ל-${SOL[b]} <u>${up?'בעליה':'בירידה'}</u>?`, play:[natMidi(aAbs),natMidi(bAbs)],
+      opts:makeOpts(ans,INTS.filter(i=>Math.abs(i.d-d)<=1||Math.abs(i.s-s)<=2).map(i=>i.n)), ans,
+      ex:`${pathNames(aAbs,d-1,up?1:-1)} = ${d} שמות, ${s} חצאי טונים (${tonesTxt(s)}) ⇐ <b>${ans}</b>.${s===6?' (6 חצאי טונים = טריטון)':''} חצאי טונים "טבעיים" יש רק בין מי–פה ובין סי–דו.`};
+  }},
+  degree: {title:'מיקום צליל בסולם', fn(){
+    const x=rnd(7), k=2+rnd(5); let y; do{y=rnd(7);}while(y===x);
+    const start = ((x-(k-1))%7+7)%7, pos = ((y-start+7)%7)+1;
+    const pool=[1,2,3,4,5,6,7].filter(n=>n!==pos).map(n=>`ה-${n}`);
+    return {q:`אם ${SOL[x]} הוא הצליל ה-${k}, ${SOL[y]} יהיה הצליל ה...?`, opts:makeOpts(`ה-${pos}`,pool).sort(), ans:`ה-${pos}`,
+      ex:`אם ${SOL[x]} הוא ה-${k}, הצליל הראשון הוא ${SOL[start]}: ${[...Array(7)].map((_,i)=>`${i+1}=${SOL[(start+i)%7]}`).join(', ')}. לכן ${SOL[y]} הוא ה-${pos}.`};
+  }},
+  staff: {title:'קריאת תווים על החמשה', fn(){
+    let a,b; do{ a=28+rnd(13); b=28+rnd(13);}while(a===b||Math.abs(a-b)>7);
+    const lo=Math.min(a,b), hi=Math.max(a,b), d=hi-lo+1, s=natMidi(hi)-natMidi(lo), iv=intervalName(d,s);
+    const n1=SOL[a%7], n2=SOL[b%7], ans=`${n1} ו${n2}, ${iv}`;
+    const nb = x => [SOL[(x+1)%7],SOL[(x+6)%7]];
+    const ivs = INTS.filter(i=>i.n!==iv && Math.abs(i.d-d)<=1).map(i=>i.n);
+    const pool=[];
+    ivs.forEach(v=>pool.push(`${n1} ו${n2}, ${v}`));
+    nb(a%7).forEach(x=>pool.push(`${x} ו${n2}, ${iv}`)); nb(b%7).forEach(x=>pool.push(`${n1} ו${x}, ${iv}`));
+    nb(a%7).forEach(x=>nb(b%7).forEach(y=>pool.push(`${x} ו${y}, ${pick(ivs)}`)));
+    pool.push(`${n2} ו${n1}, ${pick(ivs)}`);
+    return {q:'מהם התווים המסומנים על החמשה ומה המרווח ביניהם?', hint:`משמאל לימין${a<b?' (בעליה)':' (בירידה)'} · מפתח סול`, fig:staffSVG([a,b]), play:[natMidi(a),natMidi(b)],
+      opts:makeOpts(ans,pool), ans,
+      ex:`קווים (מלמטה): מי, סול, סי, רה, פה · רווחים: פה, לה, דו, מי. התו השמאלי: ${n1}, הימני: ${n2}. ${pathNames(lo,d-1,1)} = ${d} שמות, ${s} חצאי טונים ⇐ ${iv}.`};
+  }},
+  transpose: {title:'הגעה לצליל לפי מרווח', fn(){
+    let l,acc,it,up,tAbs,tAcc;
+    do{
+      l=rnd(7); acc=pick([0,0,0,1,-1]); it=pick(INTS.filter(i=>i.n!=='טריטון'&&i.d<8)); up=Math.random()<.5;
+      const sAbs=28+l; tAbs=sAbs+(up?1:-1)*(it.d-1);
+      const tMidi=natMidi(sAbs)+acc+(up?1:-1)*it.s; tAcc=tMidi-natMidi(tAbs);
+    }while(Math.abs(tAcc)>1);
+    const tl=((tAbs%7)+7)%7, ans=nName(tl,tAcc);
+    const pool=[nName(tl,0),nName(tl,1),nName(tl,-1),nName(tl+1,tAcc),nName(tl-1,tAcc),nName(tl+1,0),nName(tl-1,0)];
+    // שקול אנהרמוני
+    const pc=((natMidi(tAbs)+tAcc)%12+12)%12;
+    for(let L=0;L<7;L++) for(const A of [-1,1]) if((PC[L]+A+12)%12===pc && L!==tl) pool.unshift(nName(L,A));
+    const sMidi=natMidi(28+l)+acc;
+    return {q:`אם ${up?'נעלה':'נרד'} ב${it.n} מהצליל ${nName(l,acc)} – לאיזה צליל נגיע?`, play:[sMidi,sMidi+(up?1:-1)*it.s],
+      opts:makeOpts(ans,pool), ans,
+      ex:`שלב 1 – סופרים שמות (${it.d}): ${pathNames(28+l,it.d-1,up?1:-1)}. שלב 2 – בודקים חצאי טונים: ${it.n} = ${it.s} חצאי טונים, ולכן מתקנים ל-<b>${ans}</b>.`};
+  }},
+};
+
+
+
+// ===================== מצב ושמירה =====================
+const STATS_KEY='mt_stats_v1', TOPICS_KEY='mt_topics_v1';
+const loadJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let stats = loadJ(STATS_KEY,{});
+let topics = loadJ(TOPICS_KEY,Object.keys(GENERATORS)).filter(k=>GENERATORS[k]);
+let quiz=null;
+const N=10;
+const app=document.getElementById('app'), homeLink=document.getElementById('homeLink');
+homeLink.onclick=()=>{quiz=null;home();};
+const SPEAKER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+function piano(states,cur){
+  // 10 white keys; black keys after positions like a real piano (C D _ F G A _ C D _)
+  const blackAfter=[0,1,3,4,5,7,8];
+  return `<div class="piano" aria-label="התקדמות">${states.map((s,i)=>`<div class="pk ${s||''} ${i===cur&&!s?'now':''}">${i+1}</div>`).join('')}
+    ${blackAfter.map(i=>`<span class="bk" style="right:calc(${(i+1)*10}% - 1.5px)"></span>`).join('')}</div>`;
+}
+
+function home(){
+  homeLink.hidden=true;
+  const rows = Object.entries(GENERATORS).map(([k,g])=>{
+    const st=stats[k], pct = st&&st.t ? Math.round(100*st.c/st.t) : null;
+    return `<label class="topic"><input type="checkbox" value="${k}" ${topics.includes(k)?'checked':''}>
+      <span class="t"><span class="box"></span>${g.title}</span>
+      <span class="bar"><i style="width:${pct??0}%"></i></span>
+      <small>${pct===null?'עוד לא תרגלת':`${pct}% הצלחה · ${st.t} שאלות`}</small></label>`;
+  }).join('');
+  app.innerHTML = `${piano(Array(N).fill(''),-1)}
+    <p class="lead">כל מבחן הוא <b>10 שאלות אקראיות</b> בסגנון שאלות הקורס, ואחרי כל תשובה מקבלים הסבר. בחר נושאים:</p>
+    <div class="topics">${rows}</div>
+    <div class="actions"><button class="btn acc" id="go">התחל מבחן</button><button class="btn ghost" id="weak">רק הנושאים החלשים שלי</button></div>`;
+  const go=document.getElementById('go');
+  const sync=()=>{ topics=[...app.querySelectorAll('.topic input:checked')].map(x=>x.value); saveJ(TOPICS_KEY,topics); go.disabled=!topics.length; };
+  app.querySelectorAll('.topic input').forEach(cb=>cb.onchange=sync);
+  go.disabled=!topics.length;
+  go.onclick=()=>start(topics);
+  document.getElementById('weak').onclick=()=>{
+    const scored=Object.keys(GENERATORS).map(k=>{const s=stats[k]; return [k, s&&s.t? s.c/s.t : 0.5];}).sort((a,b)=>a[1]-b[1]);
+    start(scored.slice(0,3).map(x=>x[0]));
+  };
+}
+
+function start(keys){
+  const qs=[], seen=new Set(); let bag=[], guard=0;
+  while(qs.length<N && guard++<500){
+    if(!bag.length) bag=shuffle(keys);
+    const k=bag.pop(), q=GENERATORS[k].fn();
+    if(seen.has(q.q+q.ans)) continue;
+    seen.add(q.q+q.ans); q.key=k; qs.push(q);
+  }
+  quiz={qs:shuffle(qs), i:0, score:0, answers:[], keys, picked:null};
+  render();
+}
+
+function render(){
+  homeLink.hidden=false;
+  const {qs,i}=quiz, q=qs[i];
+  const states=quiz.answers.map(a=>a.ok?'ok':'bad');
+  while(states.length<N) states.push('');
+  const many=q.opts.length>4;
+  app.innerHTML = `${piano(states,i)}
+    <div class="meta"><span>שאלה <b>${i+1}</b> מתוך ${N}</span><span>ציון: <b>${quiz.score}</b></span></div>
+    <div class="card">
+      <span class="tag">${GENERATORS[q.key].title}</span>
+      <p class="q">${q.q}</p>${q.hint?`<p class="hint">${q.hint}</p>`:''}
+      ${q.fig?`<div class="fig">${q.fig}</div>`:''}
+      ${q.play?`<button class="play" data-play="${q.play.join(',')}">${SPEAKER} השמע</button>`:''}
+      <div class="opts ${many?'many':''}">${q.opts.map((o,j)=>`<button class="opt" data-i="${j}"><span class="n">${j+1}</span><span class="${q.ltrOpts?'ltr':''}">${o}</span></button>`).join('')}</div>
+      <div class="explain" id="ex" aria-live="polite"></div>
+      <div class="foot"><button class="btn" id="next" disabled>${i===N-1?'לתוצאות':'לשאלה הבאה'}</button><span class="kbd">מקשים 1–${q.opts.length} לבחירה · Enter להמשך</span></div>
+    </div>`;
+  app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playMidis(b.dataset.play.split(',').map(Number)));
+  app.querySelectorAll('svg .key').forEach(k=>k.onclick=()=>playMidis([+k.dataset.m]));
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  document.getElementById('next').onclick=next;
+  if(quiz.picked!==null) showAnswer(quiz.picked);
+}
+
+function answer(j){
+  const q=quiz.qs[quiz.i], ok=q.opts[j]===q.ans;
+  if(ok) quiz.score++;
+  quiz.answers.push({q,chosen:q.opts[j],ok});
+  quiz.picked=j;
+  const st=stats[q.key]||(stats[q.key]={c:0,t:0}); st.t++; if(ok) st.c++;
+  saveJ(STATS_KEY,stats);
+  render();
+}
+
+function showAnswer(j){
+  const q=quiz.qs[quiz.i], ok=q.opts[j]===q.ans;
+  app.querySelectorAll('.opt').forEach((b,k)=>{
+    b.disabled=true;
+    if(q.opts[k]===q.ans) b.classList.add('correct'); else if(k===j) b.classList.add('wrong');
+  });
+  const ex=document.getElementById('ex');
+  ex.className='explain show '+(ok?'ok':'bad');
+  ex.innerHTML=`<span class="verdict">${ok?'נכון!':'לא נכון'}</span>${ok?'':`התשובה הנכונה: <b>${q.ans}</b><br>`}${q.ex}`;
+  const nb=document.getElementById('next'); nb.disabled=false; nb.focus({preventScroll:true});
+}
+
+function next(){ quiz.i++; quiz.picked=null; quiz.i<N ? render() : finish(); }
+
+function finish(){
+  homeLink.hidden=false;
+  const {score,answers}=quiz, wrong=answers.filter(a=>!a.ok);
+  const msg = score===N?'מושלם. אין מה להוסיף.':score>=8?'מצוין, אתה מוכן.':score>=6?'כמעט שם. עוד סבב או שניים.':'כדאי לעבור על ההסברים ולנסות שוב.';
+  app.innerHTML = `${piano(answers.map(a=>a.ok?'ok':'bad'),-1)}
+    <div class="card">
+      <div class="score"><b>${score}/${N}</b><span>${msg}</span></div>
+      <div class="actions" style="margin-top:14px"><button class="btn acc" id="again">מבחן חדש</button><button class="btn ghost" id="home2">בחירת נושאים</button></div>
+      ${wrong.length?`<div class="review">${wrong.map(a=>`<div class="rv"><div class="qq">${a.q.q.replace(/<[^>]+>/g,'')}</div>
+        <div class="a"><span class="x">ענית: ${a.chosen}</span><span class="v">נכון: ${a.q.ans}</span></div><div class="e">${a.q.ex}</div></div>`).join('')}</div>`:''}
+    </div>`;
+  document.getElementById('again').onclick=()=>start(quiz.keys);
+  document.getElementById('home2').onclick=()=>{quiz=null;home();};
+}
+
+document.addEventListener('keydown',e=>{
+  if(!quiz||e.metaKey||e.ctrlKey) return;
+  const bs=app.querySelectorAll('.opt'); if(!bs.length) return;
+  const n=parseInt(e.key);
+  if(n>=1&&n<=bs.length&&!bs[0].disabled) bs[n-1].click();
+  if(e.key==='Enter'){ const nb=document.getElementById('next'); if(nb&&!nb.disabled){e.preventDefault(); nb.click();} }
+});
+
+window.claude?.hot?.snapshot?.(()=>({quiz}));
+const boot=d=>{ if(d&&d.quiz&&d.quiz.qs){quiz=d.quiz; quiz.i<N?render():finish();} else home(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
