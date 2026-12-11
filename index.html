@@ -98,6 +98,17 @@ button{font:inherit;color:inherit}
 .reset .link{padding-inline:0}
 .btn.sm{min-height:44px;padding:8px 16px;font-size:16px}
 .btn.danger{background:var(--bad);color:#fff}
+.part{margin-top:18px}
+.plabel{font-weight:700;margin-bottom:8px;color:var(--muted);font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));gap:8px}
+.chip{min-height:50px;padding:8px 10px;border:2px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;font-size:17px;font-weight:500;line-height:1.2}
+.chip:hover:not(:disabled){border-color:var(--ink)}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip.sel{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip.correct{border-color:var(--ok);background:var(--okSoft)}
+.chip.wrong{border-color:var(--bad);background:var(--badSoft)}
+.chip:disabled{cursor:default}
+.chip:disabled:not(.correct):not(.wrong){opacity:.5}
 /* figures */
 .boxes{display:flex;align-items:flex-end;gap:12px;justify-content:center;margin:10px 0}
 .boxes .b{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700}
@@ -140,7 +151,8 @@ svg .key{cursor:pointer}
 const SOL = ['דו','רה','מי','פה','סול','לה','סי'];
 const LET = ['C','D','E','F','G','A','B'];
 const PC  = [0,2,4,5,7,9,11];
-const ACC_TXT = {'-1':' במול','0':'','1':' דיאז'};
+const ACC_TXT = {'-2':' במול כפול','-1':' במול','0':'','1':' דיאז','2':' דיאז כפול'};
+const ACC_OPTS = [[0,'ללא סימן היתק'],[-1,'במול'],[-2,'במול כפול'],[1,'דיאז'],[2,'דיאז כפול']];
 const nName = (l,a=0) => SOL[((l%7)+7)%7] + ACC_TXT[a];
 const SHARP_NAMES = ['דו','דו דיאז','רה','רה דיאז','מי','פה','פה דיאז','סול','סול דיאז','לה','לה דיאז','סי'];
 const SEMI_NAME = [null,'סקונדה קטנה','סקונדה גדולה','טרצה קטנה','טרצה גדולה','קוורטה זכה','טריטון','קווינטה זכה','סקסטה קטנה','סקסטה גדולה','ספטימה קטנה','ספטימה גדולה','אוקטבה'];
@@ -324,6 +336,21 @@ const GENERATORS = {
       opts:makeOpts(ans,pool), ans,
       ex:`שלב 1 – סופרים שמות (${it.d}): ${pathNames(28+l,it.d-1,up?1:-1)}. שלב 2 – בודקים חצאי טונים: ${it.n} = ${it.s} חצאי טונים, ולכן מתקנים ל-<b>${ans}</b>.`};
   }},
+  spell: {title:'תו וסימן היתק', fn(){
+    let l,acc,it,up,sAbs,tAbs,tAcc;
+    do{
+      l=rnd(7); acc=pick([0,0,0,0,1,-1]); it=pick(INTS.filter(i=>i.n!=='טריטון'&&i.d<8)); up=Math.random()<.4;
+      sAbs=28+l; tAbs=sAbs+(up?1:-1)*(it.d-1);
+      tAcc=natMidi(sAbs)+acc+(up?1:-1)*it.s-natMidi(tAbs);
+    }while(Math.abs(tAcc)>2);
+    const tl=((tAbs%7)+7)%7, ans=nName(tl,tAcc);
+    const natS=Math.abs(natMidi(tAbs)-natMidi(sAbs)), sMidi=natMidi(sAbs)+acc;
+    const fix = tAcc===0 ? 'לא צריך סימן היתק' : `צריך <b>${ACC_TXT[tAcc].trim()}</b>`;
+    const accNote = acc ? ` (שים לב: נקודת ההתחלה היא ${nName(l,acc)}, כלומר ${acc>0?'חצי טון מעל':'חצי טון מתחת ל'}${SOL[l]})` : '';
+    return {q:`${nName(l,acc)} – ${it.n} <u>${up?'בעליה':'בירידה'}</u>`, play:[sMidi,sMidi+(up?1:-1)*it.s], ans,
+      parts:[{label:'תו', opts:SOL, ans:SOL[tl]}, {label:'סימן היתק', opts:ACC_OPTS.map(a=>a[1]), ans:ACC_OPTS.find(a=>a[0]===tAcc)[1]}],
+      ex:`שלב 1 – סופרים ${it.d} שמות ${up?'למעלה':'למטה'}: ${pathNames(sAbs,it.d-1,up?1:-1)}, אז התו הוא ${SOL[tl]}. שלב 2 – בין ${SOL[l]} ל-${SOL[tl]} הטבעיים יש ${natS} חצאי טונים, ו${it.n} צריכה ${it.s}${accNote}. לכן ${fix}: <b>${ans}</b>.`};
+  }},
 };
 
 
@@ -386,7 +413,7 @@ function start(keys){
     if(seen.has(q.q+q.ans)) continue;
     seen.add(q.q+q.ans); q.key=k; qs.push(q);
   }
-  quiz={qs:shuffle(qs), i:0, score:0, answers:[], keys, picked:null};
+  quiz={qs:shuffle(qs), i:0, score:0, answers:[], keys, picked:null, sel:null};
   render();
 }
 
@@ -395,7 +422,13 @@ function render(){
   const {qs,i}=quiz, q=qs[i];
   const states=quiz.answers.map(a=>a.ok?'ok':'bad');
   while(states.length<N) states.push('');
-  const many=q.opts.length>4;
+  if(q.parts && !quiz.sel) quiz.sel=q.parts.map(()=>null);
+  const many=!q.parts && q.opts.length>4;
+  const choices = q.parts
+    ? `<div class="parts">${q.parts.map((p,pi)=>`<div class="part"><div class="plabel">${p.label}</div><div class="chips">${p.opts.map((o,j)=>`<button class="chip ${quiz.sel[pi]===j?'sel':''}" data-p="${pi}" data-j="${j}">${o}</button>`).join('')}</div></div>`).join('')}</div>`
+    : `<div class="opts ${many?'many':''}">${q.opts.map((o,j)=>`<button class="opt" data-i="${j}"><span class="n">${j+1}</span><span class="${q.ltrOpts?'ltr':''}">${o}</span></button>`).join('')}</div>`;
+  const checkBtn = q.parts ? `<button class="btn acc" id="check" ${quiz.sel.includes(null)?'disabled':''}>בדיקה</button>` : '';
+  const kbd = q.parts ? 'בוחרים תו וסימן היתק · Enter לבדיקה' : `מקשים 1–${q.opts.length} לבחירה · Enter להמשך`;
   app.innerHTML = `${piano(states,i)}
     <div class="meta"><span>שאלה <b>${i+1}</b> מתוך ${N}</span><span>ציון: <b>${quiz.score}</b></span></div>
     <div class="card">
@@ -403,21 +436,30 @@ function render(){
       <p class="q">${q.q}</p>${q.hint?`<p class="hint">${q.hint}</p>`:''}
       ${q.fig?`<div class="fig">${q.fig}</div>`:''}
       ${q.play?`<button class="play" data-play="${q.play.join(',')}">${SPEAKER} השמע</button>`:''}
-      <div class="opts ${many?'many':''}">${q.opts.map((o,j)=>`<button class="opt" data-i="${j}"><span class="n">${j+1}</span><span class="${q.ltrOpts?'ltr':''}">${o}</span></button>`).join('')}</div>
+      ${choices}
       <div class="explain" id="ex" aria-live="polite"></div>
-      <div class="foot"><button class="btn" id="next" disabled>${i===N-1?'לתוצאות':'לשאלה הבאה'}</button><span class="kbd">מקשים 1–${q.opts.length} לבחירה · Enter להמשך</span></div>
+      <div class="foot">${checkBtn}<button class="btn" id="next" disabled ${q.parts&&quiz.picked===null?'hidden':''}>${i===N-1?'לתוצאות':'לשאלה הבאה'}</button><span class="kbd">${kbd}</span></div>
     </div>`;
   app.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playMidis(b.dataset.play.split(',').map(Number)));
   app.querySelectorAll('svg .key').forEach(k=>k.onclick=()=>playMidis([+k.dataset.m]));
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    if(quiz.picked!==null) return;
+    quiz.sel[+b.dataset.p]=+b.dataset.j;
+    b.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('sel',c===b));
+    document.getElementById('check').disabled=quiz.sel.includes(null);
+  });
+  const cb=document.getElementById('check'); if(cb) cb.onclick=()=>answer(quiz.sel);
   document.getElementById('next').onclick=next;
   if(quiz.picked!==null) showAnswer(quiz.picked);
 }
 
+const isRight=(q,j)=> q.parts ? j.every((v,k)=>q.parts[k].opts[v]===q.parts[k].ans) : q.opts[j]===q.ans;
+const chosenTxt=(q,j)=> q.parts ? j.map((v,k)=>q.parts[k].opts[v]).join(' + ') : q.opts[j];
 function answer(j){
-  const q=quiz.qs[quiz.i], ok=q.opts[j]===q.ans;
+  const q=quiz.qs[quiz.i], ok=isRight(q,j);
   if(ok) quiz.score++;
-  quiz.answers.push({q,chosen:q.opts[j],ok});
+  quiz.answers.push({q,chosen:chosenTxt(q,j),ok});
   quiz.picked=j;
   const st=stats[q.key]||(stats[q.key]={c:0,t:0}); st.t++; if(ok) st.c++;
   saveJ(STATS_KEY,stats);
@@ -425,7 +467,15 @@ function answer(j){
 }
 
 function showAnswer(j){
-  const q=quiz.qs[quiz.i], ok=q.opts[j]===q.ans;
+  const q=quiz.qs[quiz.i], ok=isRight(q,j);
+  if(q.parts){
+    app.querySelectorAll('.chip').forEach(b=>{
+      const p=+b.dataset.p, k=+b.dataset.j; b.disabled=true; b.classList.remove('sel');
+      if(q.parts[p].opts[k]===q.parts[p].ans) b.classList.add('correct'); else if(j[p]===k) b.classList.add('wrong');
+    });
+    const c=document.getElementById('check'); if(c) c.hidden=true;
+    document.getElementById('next').hidden=false;
+  }
   app.querySelectorAll('.opt').forEach((b,k)=>{
     b.disabled=true;
     if(q.opts[k]===q.ans) b.classList.add('correct'); else if(k===j) b.classList.add('wrong');
@@ -436,7 +486,7 @@ function showAnswer(j){
   const nb=document.getElementById('next'); nb.disabled=false; nb.focus({preventScroll:true});
 }
 
-function next(){ quiz.i++; quiz.picked=null; quiz.i<N ? render() : finish(); }
+function next(){ quiz.i++; quiz.picked=null; quiz.sel=null; quiz.i<N ? render() : finish(); }
 
 function finish(){
   homeLink.hidden=false;
@@ -455,10 +505,15 @@ function finish(){
 
 document.addEventListener('keydown',e=>{
   if(!quiz||e.metaKey||e.ctrlKey) return;
+  if(e.key==='Enter'){
+    const nb=document.getElementById('next'), cb=document.getElementById('check');
+    if(nb&&!nb.disabled&&!nb.hidden){e.preventDefault(); nb.click();}
+    else if(cb&&!cb.disabled&&!cb.hidden){e.preventDefault(); cb.click();}
+    return;
+  }
   const bs=app.querySelectorAll('.opt'); if(!bs.length) return;
   const n=parseInt(e.key);
   if(n>=1&&n<=bs.length&&!bs[0].disabled) bs[n-1].click();
-  if(e.key==='Enter'){ const nb=document.getElementById('next'); if(nb&&!nb.disabled){e.preventDefault(); nb.click();} }
 });
 
 window.claude?.hot?.snapshot?.(()=>({quiz}));
