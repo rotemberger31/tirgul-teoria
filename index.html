@@ -183,7 +183,7 @@ function tonesTxt(s){
   if(!h) return n===1?'טון':`${n} טונים`;
   return n===1?'טון וחצי':`${n} וחצי טונים`;
 }
-const halfTxt = s => s===1?'חצי טון':`${s} חצאי טונים`;
+const tonesNum = s => s%2 ? (s>1?`${Math.floor(s/2)}½`:'½') : String(s/2);
 function pathNames(startAbs, steps, dir){ const out=[]; for(let i=0;i<=steps;i++) out.push(SOL[(((startAbs+dir*i)%7)+7)%7]); return out.join(' → '); }
 
 // ===================== סאונד =====================
@@ -265,26 +265,25 @@ const GENERATORS = {
     const s=b-a, ans=SEMI_NAME[s];
     return {q:'מה המרווח בין הצלילים המסומנים על המקלדת?', fig:keyboardSVG([a,b]), play:[a,b],
       opts:makeOpts(ans,[SEMI_NAME[s-1],SEMI_NAME[s+1],SEMI_NAME[s-2],SEMI_NAME[s+2],...ALL_INT_NAMES]), ans,
-      ex:`${nm(a)} → ${nm(b)} = ${s} חצאי טונים (${tonesTxt(s)}) ⇐ ${ans}. סופרים כל קליד (לבן ושחור) כחצי טון.`};
+      ex:`${nm(a)} → ${nm(b)} = ${tonesTxt(s)} ⇐ ${ans}. בין שני קלידים צמודים (לבן או שחור) יש חצי טון.`};
   }},
   build: {title:'ממה בנוי מרווח', fn(){
     const it = pick(INTS.filter(i=>i.d<8||Math.random()<.5));
-    const half = Math.random()<.4;
-    const comp = i => `${i.d} שמות + ${half?halfTxt(i.s):tonesTxt(i.s)}`;
+    const comp = i => `${i.d} שמות + ${tonesTxt(i.s)}`;
     if(Math.random()<.5){
       const near = INTS.filter(i=>i!==it && (i.d===it.d || Math.abs(i.s-it.s)<=2 || Math.abs(i.d-it.d)===1));
       const fakes = [{d:it.d+1,s:it.s},{d:it.d-1,s:it.s},{d:it.d,s:it.s+1},{d:it.d,s:it.s-1}].filter(f=>f.d>=2&&f.s>=1);
       const pool=[...fakes,...near].map(comp);
       return {q:`ממה בנוי מרווח של ${it.n}?`, opts:makeOpts(comp(it),pool), ans:comp(it),
-        ex:`${it.n} = ${it.d} שמות (למשל ${pathNames(0,it.d-1,1)}) ו-${it.s} חצאי טונים = ${tonesTxt(it.s)}.`};
+        ex:`${it.n} = ${it.d} שמות (למשל ${pathNames(0,it.d-1,1)}) ו-${tonesTxt(it.s)}.`};
     }
-    const tonesShown = half ? it.s : it.s/2;
+    const tonesShown = tonesNum(it.s);
     const fig = `<div class="boxes"><div class="b"><div class="sq">${it.d}</div><div class="lbl">מספר שמות</div></div><div class="op">+</div>
-      <div class="b"><div class="sq" style="${String(tonesShown).length>2?'font-size:34px':''}">${tonesShown}</div><div class="lbl">${half?'חצאי טונים':'מספר טונים'}</div></div><div class="op">=</div>
+      <div class="b"><div class="sq" style="${String(tonesShown).length>2?'font-size:34px':''}">${tonesShown}</div><div class="lbl">מספר טונים</div></div><div class="op">=</div>
       <div class="b"><div class="sq empty">?</div><div class="lbl">שם המרווח</div></div></div>`;
     const pool = INTS.filter(i=>i!==it && (i.d===it.d||i.s===it.s+1||i.s===it.s-1||Math.abs(i.d-it.d)===1)).map(i=>i.n);
     return {q:'מהו המרווח הנוצר?', fig, opts:makeOpts(it.n,pool.length>=3?pool:[...pool,...ALL_INT_NAMES]), ans:it.n,
-      ex:`${it.d} שמות + ${tonesTxt(it.s)} (${it.s} חצאי טונים) = ${it.n}.`};
+      ex:`${it.d} שמות + ${tonesTxt(it.s)} = ${it.n}.`};
   }},
   interval: {title:'מרווח בין שני צלילים', fn(){
     const a=rnd(7); let b; do{ b=rnd(7);}while(b===a);
@@ -295,7 +294,7 @@ const GENERATORS = {
     const d=hi-lo+1, s=natMidi(hi)-natMidi(lo), ans=intervalName(d,s);
     return {q:`מהו המרווח בין ${SOL[a]} ל-${SOL[b]} <u>${up?'בעליה':'בירידה'}</u>?`, play:[natMidi(aAbs),natMidi(bAbs)],
       opts:makeOpts(ans,INTS.filter(i=>Math.abs(i.d-d)<=1||Math.abs(i.s-s)<=2).map(i=>i.n)), ans,
-      ex:`${pathNames(aAbs,d-1,up?1:-1)} = ${d} שמות, ${s} חצאי טונים (${tonesTxt(s)}) ⇐ <b>${ans}</b>.${s===6?' (6 חצאי טונים = טריטון)':''} חצאי טונים "טבעיים" יש רק בין מי–פה ובין סי–דו.`};
+      ex:`${pathNames(aAbs,d-1,up?1:-1)} = ${d} שמות, ${tonesTxt(s)} ⇐ <b>${ans}</b>.${s===6?' (3 טונים = טריטון)':''} חצי טון יש רק בין מי–פה ובין סי–דו; בין כל שאר הצלילים הסמוכים יש טון.`};
   }},
   degree: {title:'מיקום צליל בסולם', fn(){
     const x=rnd(7), k=2+rnd(5); let y; do{y=rnd(7);}while(y===x);
@@ -317,7 +316,7 @@ const GENERATORS = {
     pool.push(`${n2} ו${n1}, ${pick(ivs)}`);
     return {q:'מהם התווים המסומנים על החמשה ומה המרווח ביניהם?', hint:`משמאל לימין${a<b?' (בעליה)':' (בירידה)'} · מפתח סול`, fig:staffSVG([a,b]), play:[natMidi(a),natMidi(b)],
       opts:makeOpts(ans,pool), ans,
-      ex:`קווים (מלמטה): מי, סול, סי, רה, פה · רווחים: פה, לה, דו, מי. התו השמאלי: ${n1}, הימני: ${n2}. ${pathNames(lo,d-1,1)} = ${d} שמות, ${s} חצאי טונים ⇐ ${iv}.`};
+      ex:`קווים (מלמטה): מי, סול, סי, רה, פה · רווחים: פה, לה, דו, מי. התו השמאלי: ${n1}, הימני: ${n2}. ${pathNames(lo,d-1,1)} = ${d} שמות, ${tonesTxt(s)} ⇐ ${iv}.`};
   }},
   transpose: {title:'הגעה לצליל לפי מרווח', fn(){
     let l,acc,it,up,tAbs,tAcc;
@@ -334,7 +333,7 @@ const GENERATORS = {
     const sMidi=natMidi(28+l)+acc;
     return {q:`אם ${up?'נעלה':'נרד'} ב${it.n} מהצליל ${nName(l,acc)} – לאיזה צליל נגיע?`, play:[sMidi,sMidi+(up?1:-1)*it.s],
       opts:makeOpts(ans,pool), ans,
-      ex:`שלב 1 – סופרים שמות (${it.d}): ${pathNames(28+l,it.d-1,up?1:-1)}. שלב 2 – בודקים חצאי טונים: ${it.n} = ${it.s} חצאי טונים, ולכן מתקנים ל-<b>${ans}</b>.`};
+      ex:`שלב 1 – סופרים שמות (${it.d}): ${pathNames(28+l,it.d-1,up?1:-1)}. שלב 2 – בודקים טונים: ${it.n} = ${tonesTxt(it.s)}, ולכן מתקנים ל-<b>${ans}</b>.`};
   }},
   spell: {title:'תו וסימן היתק', fn(){
     let l,acc,it,up,sAbs,tAbs,tAcc;
@@ -349,7 +348,7 @@ const GENERATORS = {
     const accNote = acc ? ` (שים לב: נקודת ההתחלה היא ${nName(l,acc)}, כלומר ${acc>0?'חצי טון מעל':'חצי טון מתחת ל'}${SOL[l]})` : '';
     return {q:`${nName(l,acc)} – ${it.n} <u>${up?'בעליה':'בירידה'}</u>`, play:[sMidi,sMidi+(up?1:-1)*it.s], ans,
       parts:[{label:'תו', opts:SOL, ans:SOL[tl]}, {label:'סימן היתק', opts:ACC_OPTS.map(a=>a[1]), ans:ACC_OPTS.find(a=>a[0]===tAcc)[1]}],
-      ex:`שלב 1 – סופרים ${it.d} שמות ${up?'למעלה':'למטה'}: ${pathNames(sAbs,it.d-1,up?1:-1)}, אז התו הוא ${SOL[tl]}. שלב 2 – בין ${SOL[l]} ל-${SOL[tl]} הטבעיים יש ${natS} חצאי טונים, ו${it.n} צריכה ${it.s}${accNote}. לכן ${fix}: <b>${ans}</b>.`};
+      ex:`שלב 1 – סופרים ${it.d} שמות ${up?'למעלה':'למטה'}: ${pathNames(sAbs,it.d-1,up?1:-1)}, אז התו הוא ${SOL[tl]}. שלב 2 – בין ${SOL[l]} ל-${SOL[tl]} הטבעיים יש ${tonesTxt(natS)}, ו${it.n} צריכה ${tonesTxt(it.s)}${accNote}. לכן ${fix}: <b>${ans}</b>.`};
   }},
 };
 
